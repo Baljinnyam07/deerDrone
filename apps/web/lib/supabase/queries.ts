@@ -133,9 +133,13 @@ export const getProductBySlug = unstable_cache(
         specs:product_specs(*)
       `)
       .eq("slug", slug)
-      .single();
+      .maybeSingle();
 
-    if (error || !data) {
+    // Throw on a failed query so a temporary database error is not cached as "product not found" (404) for a day.
+    if (error) {
+      throw new Error(`getProductBySlug(${slug}) failed: ${error.message}`);
+    }
+    if (!data) {
       return null;
     }
 
